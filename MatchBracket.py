@@ -1,25 +1,3 @@
-""" 
-MATCHBRACKET - Tournament Management System
-
-Aplikasi desktop pengelola turnamen sistem eliminasi tunggal menggunakan Tkinter.
-Tidak membutuhkan library pihak ketiga (hanya Python standard library).
-
-Materi praktikum yang diterapkan:
-1. Variabel, tipe data, array/list 1D dan 2D
-2. Pengkondisian (if/elif/else)
-3. Perulangan (for/while)
-4. Function dan method, parameter, return, *args, lambda
-5. OOP I: class, object, instance, constructor, inheritance
-6. OOP II: abstraction, encapsulation, polymorphism, UDT, getter/setter
-7. Struktur data Stack dan Queue
-8. GUI Programming dengan Tkinter
-
-Menjalankan:
-    python MatchBracket.py
-
-Data aplikasi disimpan otomatis pada file matchbracket_data.json di folder yang sama.
-"""
-
 from __future__ import annotations
 
 import copy
@@ -34,28 +12,16 @@ from tkinter import filedialog, messagebox, ttk
 from typing import Any, Optional
 
 
-# ================================================================
-# MODUL 1 - VARIABEL, TIPE DATA, ARRAY 1D DAN ARRAY 2D
-# ================================================================
-# Contoh tipe data yang dipakai di aplikasi:
-# str   : nama peserta, asal, kategori, status
-# int   : skor, nomor pertandingan
-# bool  : status unggulan dan kesiapan slot pertandingan
-# list  : daftar peserta (array/list 1D)
-# list[list]: susunan pertandingan per babak (array/list 2D)
-
 APP_TITLE = "MATCHBRACKET - Tournament Management System"  # str
 DATA_FILE = Path(__file__).with_name("matchbracket_data.json")
 KATEGORI_TURNAMEN = ("Olahraga", "E-sports", "Akademik", "Lainnya")
 
 
 def waktu_sekarang() -> str:
-    """Mengembalikan waktu saat ini dalam format yang mudah dibaca."""
     return datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
 
 def validasi_nama(teks: str) -> str:
-    """Membersihkan dan memvalidasi nama."""
     nama = teks.strip()
     if not nama:
         raise ValueError("Nama peserta tidak boleh kosong.")
@@ -63,7 +29,6 @@ def validasi_nama(teks: str) -> str:
 
 
 def validasi_skor(teks: str) -> int:
-    """Mengubah masukan teks menjadi skor bilangan bulat non-negatif."""
     teks = teks.strip()
     if not teks:
         raise ValueError("Skor harus diisi.")
@@ -77,22 +42,9 @@ def validasi_skor(teks: str) -> int:
 
 
 def format_daftar_nama(*nama: str) -> str:
-    """Contoh function dengan *args (materi Function & Method)."""
     return ", ".join(nama) if nama else "Belum ada peserta"
 
-
-# ================================================================
-# MODUL 5 DAN 6 - OOP: ABSTRACTION, INHERITANCE, ENCAPSULATION,
-# POLYMORPHISM, UDT, GETTER DAN SETTER
-# ================================================================
-
 class EntitasTurnamen(ABC):
-    """Superclass abstrak untuk objek-objek di dalam aplikasi.
-
-    Abstraction: kelas ini menetapkan method ringkasan() yang wajib
-    diimplementasikan oleh class turunannya.
-    Encapsulation: atribut identitas disimpan sebagai private (__id).
-    """
 
     def __init__(self, identitas: str) -> None:
         self.__id = identitas
@@ -103,12 +55,10 @@ class EntitasTurnamen(ABC):
 
     @abstractmethod
     def ringkasan(self) -> str:
-        """Method abstrak yang diimplementasikan setiap subclass."""
         raise NotImplementedError
 
 
 class Peserta(EntitasTurnamen):
-    """Class peserta turnamen (contoh UDT: data peserta dikelompokkan)."""
 
     def __init__(self, identitas: str, nama: str, asal: str = "-", unggulan: bool = False) -> None:
         super().__init__(identitas)
@@ -159,7 +109,6 @@ class Peserta(EntitasTurnamen):
 
 
 class Pertandingan(EntitasTurnamen):
-    """Class pertandingan. Satu object mewakili satu pertandingan."""
 
     def __init__(
         self,
@@ -200,7 +149,6 @@ class Pertandingan(EntitasTurnamen):
         return self.__peserta_b
 
     def set_peserta(self, sisi: str, peserta_id: Optional[str], siap: bool = True) -> None:
-        """Setter slot peserta pada sisi A atau B."""
         sisi = sisi.upper()
         if sisi == "A":
             self.__peserta_a = peserta_id
@@ -243,7 +191,6 @@ class Pertandingan(EntitasTurnamen):
         self.__status = "BYE"
 
     def set_parent(self, parent_id: Optional[str], parent_side: Optional[str]) -> None:
-        """Mengatur hubungan pertandingan saat ini dengan babak berikutnya."""
         self.__parent_id = parent_id
         self.__parent_side = parent_side
 
@@ -257,7 +204,6 @@ class Pertandingan(EntitasTurnamen):
         return f"Babak {self.__babak}"
 
     def ringkasan(self) -> str:
-        # Polymorphism: implementasi ringkasan milik Pertandingan.
         return f"{self.nama_babak()} - Pertandingan {self.__nomor} ({self.__status})"
 
     def to_dict(self) -> dict[str, Any]:
@@ -297,16 +243,7 @@ class Pertandingan(EntitasTurnamen):
         return obj
 
 
-# ================================================================
-# MODUL 7 - STRUKTUR DATA STACK DAN QUEUE
-# ================================================================
-
 class Stack:
-    """Stack dengan prinsip LIFO (Last In, First Out).
-
-    Digunakan untuk menyimpan snapshot agar hasil pertandingan terakhir
-    dapat dibatalkan (Undo).
-    """
 
     def __init__(self) -> None:
         self._data: list[Any] = []
@@ -332,10 +269,6 @@ class Stack:
 
 
 class Queue:
-    """Queue dengan prinsip FIFO (First In, First Out).
-
-    Digunakan untuk mengatur pertandingan yang siap dimainkan.
-    """
 
     def __init__(self) -> None:
         self._data: list[Any] = []
@@ -361,12 +294,7 @@ class Queue:
         return self._data.copy()
 
 
-# ================================================================
-# MODUL 4, 5, 6 DAN 7 - LOGIKA APLIKASI / CLASS TURNAMEN
-# ================================================================
-
 class Turnamen(EntitasTurnamen):
-    """Mengelola peserta, bagan eliminasi, skor, antrean, dan riwayat."""
 
     def __init__(self, identitas: str, nama: str, kategori: str = "Olahraga") -> None:
         super().__init__(identitas)
@@ -406,8 +334,6 @@ class Turnamen(EntitasTurnamen):
         return self.__riwayat.copy()
 
     def ringkasan(self) -> str:
-        # Polymorphism: objek Peserta dan Pertandingan dipanggil melalui
-        # antarmuka umum EntitasTurnamen, tetapi masing-masing punya ringkasan().
         semua_entitas: list[EntitasTurnamen] = [*self.__peserta, *self.get_semua_pertandingan()]
         ringkasan_objek = [entitas.ringkasan() for entitas in semua_entitas]
         jumlah_match = len(self.get_semua_pertandingan())
@@ -447,7 +373,6 @@ class Turnamen(EntitasTurnamen):
             identitas = f"P{nomor:03d}"
         peserta_baru = Peserta(identitas, nama_bersih, asal, unggulan)
         self.__peserta.append(peserta_baru)
-        # Contoh polymorphism: objek Peserta dan Pertandingan sama-sama EntitasTurnamen.
         return peserta_baru
 
     def hapus_peserta(self, peserta_id: str) -> None:
@@ -457,20 +382,15 @@ class Turnamen(EntitasTurnamen):
         self.__peserta = [p for p in self.__peserta if p.get_id() != peserta_id]
         if len(self.__peserta) == jumlah_awal:
             raise ValueError("Peserta tidak ditemukan.")
-        # Susun ulang ID agar tetap berurutan setelah penghapusan.
         for index, peserta in enumerate(self.__peserta, start=1):
-            # ID objek tidak perlu diubah; ID lama tetap valid dan unik.
             _ = index
 
     def buat_bagan(self) -> None:
-        """Membuat bagan eliminasi tunggal dan otomatis memproses BYE."""
         if len(self.__peserta) < 2:
             raise ValueError("Minimal harus ada 2 peserta untuk membuat turnamen.")
         if self.__babak:
             raise ValueError("Bagan sudah dibuat. Gunakan Reset Bagan untuk membuat ulang.")
 
-        # Modul 1: mengurutkan list menggunakan lambda.
-        # Peserta unggulan ditempatkan lebih awal, kemudian nama secara alfabetis.
         peserta_urut = sorted(
             self.__peserta,
             key=lambda p: (not p.get_unggulan(), p.get_nama().casefold()),
@@ -480,8 +400,6 @@ class Turnamen(EntitasTurnamen):
         ukuran_bagan = 1 << (jumlah_peserta - 1).bit_length()
         jumlah_bye = ukuran_bagan - jumlah_peserta
 
-        # Slot pertandingan babak pertama. BYE ditempatkan di awal,
-        # sedangkan peserta tersisa dipasangkan satu sama lain.
         pasangan: list[tuple[Optional[Peserta], Optional[Peserta]]] = []
         for peserta in peserta_urut[:jumlah_bye]:
             pasangan.append((peserta, None))
@@ -510,7 +428,6 @@ class Turnamen(EntitasTurnamen):
         jumlah_match_babak = len(babak_pertama)
         nomor_babak = 2
 
-        # Membuat babak lanjutan sebagai slot yang menunggu pemenang babak sebelumnya.
         while jumlah_match_babak > 1:
             jumlah_match_babak //= 2
             babak_baru: list[Pertandingan] = []
@@ -525,7 +442,6 @@ class Turnamen(EntitasTurnamen):
                 nomor_global += 1
             self.__babak.append(babak_baru)
 
-            # Menghubungkan pertandingan anak ke pertandingan induk berikutnya.
             babak_sebelumnya = self.__babak[-2]
             for index, match_anak in enumerate(babak_sebelumnya):
                 match_induk = babak_baru[index // 2]
@@ -550,7 +466,6 @@ class Turnamen(EntitasTurnamen):
             parent.set_peserta(parent_side, pertandingan.get_pemenang(), True)
 
     def _proses_bye_otomatis(self) -> None:
-        """Memajukan peserta otomatis jika lawannya mendapat BYE/kosong."""
         ada_perubahan = True
         while ada_perubahan:  # while loop - Modul 3
             ada_perubahan = False
@@ -571,7 +486,6 @@ class Turnamen(EntitasTurnamen):
                     ada_perubahan = True
 
     def pertandingan_tersedia(self) -> list[Pertandingan]:
-        """Mengembalikan pertandingan yang siap menerima skor."""
         tersedia = []
         for pertandingan in self.get_semua_pertandingan():
             if (
@@ -584,13 +498,12 @@ class Turnamen(EntitasTurnamen):
         return tersedia
 
     def _refresh_queue(self) -> None:
-        """Membangun ulang Queue dari pertandingan yang siap dimainkan."""
+
         self.__match_queue.clear()
         for pertandingan in self.pertandingan_tersedia():
             self.__match_queue.enqueue(pertandingan.get_id())
 
     def ambil_pertandingan_berikutnya(self) -> Optional[Pertandingan]:
-        """Mengambil pertandingan terdepan dari Queue (FIFO)."""
         while not self.__match_queue.is_empty():
             pertandingan_id = self.__match_queue.dequeue()
             pertandingan = self.cari_pertandingan(pertandingan_id)
@@ -634,7 +547,6 @@ class Turnamen(EntitasTurnamen):
         }
 
     def undo_hasil(self) -> bool:
-        """Membatalkan satu penyimpanan hasil terakhir menggunakan Stack."""
         if self.__undo_stack.is_empty():
             return False
         snapshot = self.__undo_stack.pop()
@@ -675,15 +587,14 @@ class Turnamen(EntitasTurnamen):
         self.__riwayat.append({"waktu": waktu_sekarang(), "pesan": pesan})
 
     def to_dict(self) -> dict[str, Any]:
-        """Mengubah data turnamen menjadi dictionary yang aman untuk JSON."""
-        return dict(
-            id=self.get_id(),
-            nama=self.__nama,
-            kategori=self.__kategori,
-            peserta=[p.to_dict() for p in self.__peserta],
-            babak=[[m.to_dict() for m in babak] for babak in self.__babak],
-            riwayat=self.__riwayat,
-        )
+        return {
+            "id": self.get_id(),
+            "nama": self.__nama,
+            "kategori": self.__kategori,
+            "peserta": [p.to_dict() for p in self.__peserta],
+            "babak": [[m.to_dict() for m in babak] for babak in self.__babak],
+            "riwayat": copy.deepcopy(self.__riwayat),
+        }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Turnamen":
@@ -702,12 +613,8 @@ class Turnamen(EntitasTurnamen):
         return obj
 
 
-# ================================================================
-# MODUL 8 - GUI INTERAKTIF DENGAN TKINTER
-# ================================================================
 
 class MatchBracketApp:
-    """GUI MatchBracket dengan dashboard, navigasi, bagan visual, dan event handling."""
 
     COLORS = {
         "nav": "#14243A",
@@ -757,9 +664,7 @@ class MatchBracketApp:
         self.root.bind("<Control-s>", lambda _event: self._simpan_data())
         self.root.bind("<F5>", lambda _event: self.show_page(self.current_page))
 
-    # ------------------------------------------------------------
-    # Penyimpanan data
-    # ------------------------------------------------------------
+
     def _muat_data(self) -> Turnamen:
         if DATA_FILE.exists():
             try:
@@ -772,39 +677,23 @@ class MatchBracketApp:
                 )
         return Turnamen("T001", "Turnamen Baru", "Olahraga")
 
-    def _simpan_data(self) -> bool:
-        """Simpan data secara aman; file lama tidak ditimpa jika serialisasi gagal."""
+    def _simpan_data(self) -> None:
         try:
-            # Serialisasi lebih dahulu agar kesalahan struktur data terdeteksi
-            # sebelum file penyimpanan utama disentuh.
-            isi_json = json.dumps(
-                self.turnamen.to_dict(), ensure_ascii=False, indent=4
-            )
-            file_sementara = DATA_FILE.with_suffix(DATA_FILE.suffix + ".tmp")
-            file_sementara.write_text(isi_json, encoding="utf-8")
-            file_sementara.replace(DATA_FILE)
+            with DATA_FILE.open("w", encoding="utf-8") as file:
+                json.dump(self.turnamen.to_dict(), file, ensure_ascii=False, indent=4)
             self._set_status("Semua perubahan berhasil disimpan.")
-            return True
-        except (OSError, TypeError, ValueError) as exc:
-            messagebox.showerror(
-                "Gagal menyimpan",
-                f"Data tidak dapat disimpan.\n\n{exc}\n\n"
-                "Data yang sudah ada tidak akan ditimpa jika proses serialisasi gagal.",
-            )
-            return False
+        except OSError as exc:
+            messagebox.showerror("Gagal menyimpan", f"Data tidak dapat disimpan.\n\n{exc}")
 
     def _saat_tutup(self) -> None:
-        # Jendela hanya ditutup setelah penyimpanan berhasil.
-        if self._simpan_data():
-            self.root.destroy()
+        self._simpan_data()
+        self.root.destroy()
 
     def _set_status(self, pesan: str) -> None:
         if hasattr(self, "status_var"):
             self.status_var.set(pesan)
 
-    # ------------------------------------------------------------
-    # Style dan layout utama
-    # ------------------------------------------------------------
+
     def _atur_style(self) -> None:
         style = ttk.Style()
         try:
@@ -845,6 +734,11 @@ class MatchBracketApp:
 
         spacer = tk.Frame(self.sidebar, bg=self.COLORS["nav"])
         spacer.pack(fill="both", expand=True)
+        tk.Button(
+            self.sidebar, text="Exit", command=self._saat_tutup,
+            anchor="w", padx=18, pady=11, bd=0, bg="#5B2630", fg="white",
+            activebackground="#7F3340", activeforeground="white", font=("Segoe UI", 9, "bold"), cursor="hand2",
+        ).pack(fill="x", padx=10, pady=(8, 4))
         tk.Button(
             self.sidebar, text="＋  Turnamen Baru", command=self.turnamen_baru,
             anchor="w", padx=18, pady=11, bd=0, bg="#244766", fg="white",
@@ -935,9 +829,7 @@ class MatchBracketApp:
         elif page == "riwayat":
             self._build_history()
 
-    # ------------------------------------------------------------
-    # DASHBOARD
-    # ------------------------------------------------------------
+
     def _build_dashboard(self) -> None:
         title_row = tk.Frame(self.content, bg=self.COLORS["bg"])
         title_row.pack(fill="x", pady=(0, 14))
@@ -1012,9 +904,7 @@ class MatchBracketApp:
                 tk.Label(line, text=item.get("waktu", ""), bg="white", fg=self.COLORS["muted"], font=("Segoe UI", 8), width=19, anchor="w").pack(side="left")
                 tk.Label(line, text=item.get("pesan", ""), bg="white", fg=self.COLORS["text"], font=("Segoe UI", 9), anchor="w", wraplength=690).pack(side="left", fill="x", expand=True)
 
-    # ------------------------------------------------------------
-    # PESERTA
-    # ------------------------------------------------------------
+
     def _build_participants(self) -> None:
         locked = bool(self.turnamen.get_babak())
         intro = tk.Frame(self.content, bg=self.COLORS["bg"])
@@ -1117,9 +1007,7 @@ class MatchBracketApp:
         self._simpan_data()
         self.show_page("peserta")
 
-    # ------------------------------------------------------------
-    # PERTANDINGAN DAN INPUT SKOR
-    # ------------------------------------------------------------
+
     def _build_matches(self) -> None:
         top = tk.Frame(self.content, bg=self.COLORS["bg"])
         top.pack(fill="x", pady=(0, 12))
@@ -1294,9 +1182,7 @@ class MatchBracketApp:
         self._set_status("Hasil terakhir berhasil dibatalkan menggunakan Stack (LIFO).")
         self.show_page(self.current_page)
 
-    # ------------------------------------------------------------
-    # BAGAN VISUAL INTERAKTIF
-    # ------------------------------------------------------------
+
     def _build_bracket(self) -> None:
         toolbar = tk.Frame(self.content, bg=self.COLORS["bg"])
         toolbar.pack(fill="x", pady=(0, 10))
@@ -1351,7 +1237,6 @@ class MatchBracketApp:
                 center_y = center_top + (((index + 0.5) * (2 ** round_index)) - 0.5) * vertical_gap
                 centers[match.get_id()] = (x, center_y)
 
-        # Gambar garis penghubung terlebih dahulu agar berada di belakang kartu.
         for matches in rounds:
             for match in matches:
                 parent_id = match.get_parent_id()
@@ -1424,9 +1309,7 @@ class MatchBracketApp:
         else:
             messagebox.showinfo("Detail Pertandingan", self.turnamen.teks_pertandingan(match) + f"\nStatus: {match.get_status()}")
 
-    # ------------------------------------------------------------
-    # RIWAYAT
-    # ------------------------------------------------------------
+
     def _build_history(self) -> None:
         panel = self._panel(self.content, "Log Aktivitas Turnamen")
         panel.pack(fill="both", expand=True)
@@ -1447,9 +1330,7 @@ class MatchBracketApp:
         for item in reversed(self.turnamen.get_riwayat()):
             tree.insert("", "end", values=(item.get("waktu", ""), item.get("pesan", "")))
 
-    # ------------------------------------------------------------
-    # Aksi umum: turnamen, bagan, reset, import/export
-    # ------------------------------------------------------------
+
     def buat_bagan(self) -> None:
         if self.turnamen.get_babak():
             messagebox.showinfo("Bagan sudah ada", "Bagan turnamen sudah dibuat. Reset bagan terlebih dahulu untuk membuat ulang.")
@@ -1566,12 +1447,9 @@ class MatchBracketApp:
             messagebox.showerror("Export gagal", str(exc))
 
 
-# ================================================================
-# MAIN PROGRAM
-# ================================================================
+
 
 def main() -> None:
-    """Function utama untuk menjalankan aplikasi desktop MatchBracket."""
     root = tk.Tk()
     MatchBracketApp(root)
     root.mainloop()
